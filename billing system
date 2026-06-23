@@ -1,125 +1,156 @@
 #include <iostream>
 #include <fstream>
 using namespace std;
-class Bill {
-public:
-    virtual void calculateBill() = 0;
-};
 class User {
 protected:
     string name;
-    int units;
+    int id;
+
 public:
-    User(string n, int u) {
+    User(string n, int i) {
         name = n;
-        units = u;
-    }
-    virtual void display() {
-        cout << "\nName: " << name;
-        cout << "\nUnits: " << units;
-    }
-    virtual ~User() {}   // destructor (important OOP concept)
-};
-class Customer : public User, public Bill {
-private:
-    float amount;
-public:
-    Customer(string n, int u) : User(n, u) {
-        amount = 0;
-    }
-    void calculateBill() override {
-        if (units < 0)
-            throw "Invalid Units Entered!";
-        if (units <= 100)
-            amount = units * 1.5;
-        else if (units <= 200)
-            amount = 100 * 1.5 + (units - 100) * 2;
-        else
-            amount = 100 * 1.5 + 100 * 2 + (units - 200) * 3;
-    }
-    void display() override {
-        User::display();
-        cout << "\nBill Amount: Rs." << amount << endl;
+        id = i;
     }
 
-    float getAmount() {
-        return amount;
+    void showUser() {
+        cout << "\nID: " << id;
+        cout << "\nName: " << name;
     }
-    Customer operator + (Customer c) {
-        Customer temp("Combined", this->units + c.units);
-        temp.amount = this->amount + c.amount;
+};
+class Student : public User {
+private:
+    int attendance;
+    string task;
+
+public:
+    Student(string n, int i) : User(n, i) {
+        attendance = 0;
+        task = "None";
+    }
+
+    void markAttendance() {
+        attendance++;
+    }
+
+    void assignTask(string t) {
+        task = t;
+    }
+
+    void display() {
+        showUser();
+        cout << "\nAttendance: " << attendance;
+        cout << "\nTask: " << task << endl;
+    }
+
+    Student operator + (Student s) {
+        Student temp("Combined", this->id + s.id);
+        temp.attendance = this->attendance + s.attendance;
+        temp.task = this->task + " + " + s.task;
         return temp;
     }
 };
 class Admin {
 public:
-    void showMenu() {
-        cout << "\n===== SMART UTILITY BILL SYSTEM =====";
-        cout << "\n1. Add Customer";
-        cout << "\n2. View Bill";
-        cout << "\n3. Exit";
+    void menu() {
+        cout << "\n\n===== SMART CAMPUS SYSTEM =====";
+        cout << "\n1. Add Student";
+        cout << "\n2. Mark Attendance";
+        cout << "\n3. Assign Task";
+        cout << "\n4. View Students";
+        cout << "\n5. Save to File";
+        cout << "\n6. Exit";
         cout << "\nEnter choice: ";
     }
 };
 int main() {
-    Customer *c1, *c2, *c3;
+    Student* students[100];  
+    int count = 0;
+
     Admin admin;
-    int choice;
-    string name;
-    int units;
+
+    int choice, id;
+    string name, task;
+
     try {
         while (true) {
-            admin.showMenu();
+            admin.menu();
             cin >> choice;
 
             if (choice == 1) {
-                cout << "\nEnter Name: ";
+                cout << "Enter ID: ";
+                cin >> id;
+
+                cout << "Enter Name: ";
                 cin >> name;
 
-                cout << "Enter Units: ";
-                cin >> units;
+                students[count] = new Student(name, id);
+                count++;
 
-                c1 = new Customer(name, units);
-                c1->calculateBill();
-
-                ofstream file("bill.txt", ios::app);
-                file << name << " " << units << " " << c1->getAmount() << endl;
-                file.close();
-
-                cout << "Customer Added Successfully!\n";
+                cout << "Student Added!\n";
             }
 
             else if (choice == 2) {
-                cout << "\nEnter Name: ";
-                cin >> name;
+                cout << "Enter Student ID: ";
+                cin >> id;
 
-                cout << "Enter Units: ";
-                cin >> units;
+                bool found = false;
 
-                c2 = new Customer(name, units);
-                c2->calculateBill();
-                c2->display();
+                for (int i = 0; i < count; i++) {
+                    if (id == i) {  
+                        students[i]->markAttendance();
+                        found = true;
+                        break;
+                    }
+                }
 
-                c3 = new Customer(*c2 + *c2);
-                cout << "\n--- Demo Operator Overloading (Bill + Bill) ---";
-                c3->display();
-
-                delete c2;
-                delete c3;
+                if (!found)
+                    throw "Student not found!";
             }
 
             else if (choice == 3) {
-                cout << "Exiting System...\n";
+                cout << "Enter Task: ";
+                cin >> task;
+
+                for (int i = 0; i < count; i++) {
+                    students[i]->assignTask(task);
+                }
+
+                cout << "Task assigned!\n";
+            }
+
+            else if (choice == 4) {
+                for (int i = 0; i < count; i++) {
+                    students[i]->display();
+                }
+            }
+
+            else if (choice == 5) {
+                ofstream file("campus_data.txt");
+
+                for (int i = 0; i < count; i++) {
+                    file << "Student " << i << " saved\n";
+                }
+
+                file.close();
+                cout << "Data saved!\n";
+            }
+
+            else if (choice == 6) {
+                cout << "Exiting...\n";
                 break;
             }
 
             else {
-                cout << "Invalid Choice!\n";
+                cout << "Invalid choice!\n";
             }
+        }
+
+        for (int i = 0; i < count; i++) {
+            delete students[i];
         }
     }
     catch (const char* msg) {
-        cout << "\nError: " << msg;
+        cout << "Error: " << msg << endl;
     }
 
     return 0;
