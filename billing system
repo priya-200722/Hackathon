@@ -1,0 +1,126 @@
+#include <iostream>
+#include <fstream>
+using namespace std;
+class Bill {
+public:
+    virtual void calculateBill() = 0;
+};
+class User {
+protected:
+    string name;
+    int units;
+public:
+    User(string n, int u) {
+        name = n;
+        units = u;
+    }
+    virtual void display() {
+        cout << "\nName: " << name;
+        cout << "\nUnits: " << units;
+    }
+    virtual ~User() {}   // destructor (important OOP concept)
+};
+class Customer : public User, public Bill {
+private:
+    float amount;
+public:
+    Customer(string n, int u) : User(n, u) {
+        amount = 0;
+    }
+    void calculateBill() override {
+        if (units < 0)
+            throw "Invalid Units Entered!";
+        if (units <= 100)
+            amount = units * 1.5;
+        else if (units <= 200)
+            amount = 100 * 1.5 + (units - 100) * 2;
+        else
+            amount = 100 * 1.5 + 100 * 2 + (units - 200) * 3;
+    }
+    void display() override {
+        User::display();
+        cout << "\nBill Amount: Rs." << amount << endl;
+    }
+
+    float getAmount() {
+        return amount;
+    }
+    Customer operator + (Customer c) {
+        Customer temp("Combined", this->units + c.units);
+        temp.amount = this->amount + c.amount;
+        return temp;
+    }
+};
+class Admin {
+public:
+    void showMenu() {
+        cout << "\n===== SMART UTILITY BILL SYSTEM =====";
+        cout << "\n1. Add Customer";
+        cout << "\n2. View Bill";
+        cout << "\n3. Exit";
+        cout << "\nEnter choice: ";
+    }
+};
+int main() {
+    Customer *c1, *c2, *c3;
+    Admin admin;
+    int choice;
+    string name;
+    int units;
+    try {
+        while (true) {
+            admin.showMenu();
+            cin >> choice;
+
+            if (choice == 1) {
+                cout << "\nEnter Name: ";
+                cin >> name;
+
+                cout << "Enter Units: ";
+                cin >> units;
+
+                c1 = new Customer(name, units);
+                c1->calculateBill();
+
+                ofstream file("bill.txt", ios::app);
+                file << name << " " << units << " " << c1->getAmount() << endl;
+                file.close();
+
+                cout << "Customer Added Successfully!\n";
+            }
+
+            else if (choice == 2) {
+                cout << "\nEnter Name: ";
+                cin >> name;
+
+                cout << "Enter Units: ";
+                cin >> units;
+
+                c2 = new Customer(name, units);
+                c2->calculateBill();
+                c2->display();
+
+                c3 = new Customer(*c2 + *c2);
+                cout << "\n--- Demo Operator Overloading (Bill + Bill) ---";
+                c3->display();
+
+                delete c2;
+                delete c3;
+            }
+
+            else if (choice == 3) {
+                cout << "Exiting System...\n";
+                break;
+            }
+
+            else {
+                cout << "Invalid Choice!\n";
+            }
+        }
+    }
+    catch (const char* msg) {
+        cout << "\nError: " << msg;
+    }
+
+    return 0;
+}
